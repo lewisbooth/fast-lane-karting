@@ -14,7 +14,7 @@ npm run dev
 ```
 
 Vite serves the site with CSS hot updates and reloads when Pug templates change.
-Named routes such as `/offers` and `/contact` work in development and production.
+Named routes such as `/contact` work in development and production.
 
 ## Build and verify
 
@@ -62,7 +62,7 @@ transpilation is no longer part of the build.
 
 | Path | Purpose |
 | --- | --- |
-| `src/pages/*.pug` | Page templates; `offers.pug` becomes `dist/offers.html` |
+| `src/pages/*.pug` | Active page templates; `contact.pug` becomes `dist/contact.html` |
 | `src/pages/_partials/` | Shared layout, navigation and footer |
 | `src/css/` | Stylus styles and partials |
 | `src/js/` | Browser modules; `site.js` loads shared behaviour |
@@ -80,6 +80,12 @@ Edit the Pug templates, not the generated `src/*.html` files. Add a new named
 page directly under `src/pages/`; the build discovers it automatically.
 `index.pug` is the home page, and `404.pug` is the styled Cloudflare error page.
 
+The seasonal offer is paused. `src/pages/offers.pug.disabled` preserves the
+previous campaign but is outside the build's `*.pug` entry list. For the next
+campaign, rename it to `offers.pug`, update its copy, dates, links and sharing
+metadata, then uncomment the Offers link in `navigation.pug` and the banner in
+`layout.pug` under `src/pages/_partials/`.
+
 ## Cloudflare Workers deployment
 
 The primary target is the existing `fast-lane-karting` Worker:
@@ -88,8 +94,8 @@ https://fast-lane-karting.lewis-02c.workers.dev
 `wrangler.jsonc` serves `dist/` as Static Assets, using slashless named routes
 and the styled `404.html` for missing pages. Only `/api/*`, `/layout` and its
 redirect aliases, and `/admin/lap-record` and its trailing-slash alias run the
-Worker first. Other requests are served as static assets. `/offers/` and
-`/offers.html` redirect to `/offers`. No custom-domain or DNS changes are included.
+Worker first. Other requests are served as static assets. `/contact/` and
+`/contact.html` redirect to `/contact`. No custom-domain or DNS changes are included.
 Cloudflare serves `/assets/*` and `/immutable/*` with a one-year `immutable`
 browser cache policy. Their URLs change with their contents, so subsequent page
 loads can use cached first-party assets without revalidation. Static HTML still
@@ -140,7 +146,7 @@ the isolated build checkout; the repository's default remains Workers.
 | Build environment variable | `SKIP_DEPENDENCY_INSTALL=1` |
 | Node version | Read from `.node-version` |
 
-Pages serves `offers.html` as `/offers`, and `404.html` handles unknown routes.
+Pages serves `contact.html` as `/contact`, and `404.html` handles unknown routes.
 The `functions/` adapter runs the same newsletter API. For a manual Pages
 deployment use `npm run deploy:pages`. Neither host uses an SPA catch-all or a
 server process. No deployment or DNS change is performed by `npm run build`.
@@ -238,8 +244,8 @@ Page-specific Open Graph and Twitter titles/descriptions are derived from each
 rendered page's title and description. Canonical URLs use the production apex
 domain and slashless named routes; the shared 404 page remains `noindex` and does
 not claim a canonical route. The layout's `socialImage` block supplies the default
-image and can be overridden by an individual page. Offers uses a karting photo
-and the current campaign's name and expiry in its title and description.
+image and can be overridden by an individual page. When enabled, Offers uses a
+karting photo and the current campaign's name and expiry in its metadata.
 
 Use root-relative source image paths in that block. The build fingerprints them
 alongside other media, then emits absolute HTTPS image URLs on
